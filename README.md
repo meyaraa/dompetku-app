@@ -1,6 +1,4 @@
-# SecureWallet - UTS Keamanan Aplikasi Mobile
-**ITTS Program Studi Teknologi Informasi | Semester 4 | 2025/2026**
-
+# Dompetku App -  Keamanan Aplikasi Mobile
 ---
 
 ## 🎯 Studi Kasus
