@@ -362,7 +362,7 @@ class _TransferScreenState extends State<TransferScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  // ── Info Keamanan ───────────────────────
+                  //  Info Keamanan 
                   Container(
                     padding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 12),
@@ -394,7 +394,7 @@ class _TransferScreenState extends State<TransferScreen> {
             ),
           ),
 
-          // ── Tombol Transfer (sticky bottom) ──────────
+          // Tombol Transfer (sticky bottom)
           Container(
             color: _white,
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -427,7 +427,7 @@ class _TransferScreenState extends State<TransferScreen> {
     );
   }
 
-  // ── Kontak cepat (Terakhir Ditransfer & Favorit) ──
+  // Kontak cepat (Terakhir Ditransfer & Favorit)
   Widget _buildQuickContacts() {
     return Row(
       children: [
@@ -530,7 +530,7 @@ class _TransferScreenState extends State<TransferScreen> {
     );
   }
 
-  // ── Form field dengan label kapital & card putih ──
+  // Form field 
   Widget _buildFormField({
     required String label,
     required TextEditingController controller,

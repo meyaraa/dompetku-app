@@ -1,8 +1,7 @@
 // lib/models/transaction_model.dart
-// ============================================================
+
 // MODEL DATA APLIKASI
 // User, Transaction, StorageData (plaintext vs encrypted)
-// ============================================================
 
 class UserModel {
   final String id;
@@ -28,9 +27,9 @@ class UserModel {
   };
 }
 
-// ─────────────────────────────────────────────
+
 // MODEL TRANSAKSI
-// ─────────────────────────────────────────────
+
 enum TransactionType { transfer, topup, payment }
 
 class TransactionModel {
@@ -67,10 +66,9 @@ class TransactionModel {
   }
 }
 
-// ─────────────────────────────────────────────
 // DEMONSTRASI: PLAINTEXT vs ENCRYPTED STORAGE
 // Untuk pengujian keamanan (soal nomor 3)
-// ─────────────────────────────────────────────
+
 class StorageComparison {
   // BEFORE: Data disimpan plaintext (TIDAK AMAN)
   static Map<String, String> plaintextExample = {

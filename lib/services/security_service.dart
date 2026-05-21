@@ -13,12 +13,10 @@ class SecurityService {
 
   static const int maxLoginAttempts = 3;       // Batas percobaan login
   static const int sessionTimeoutMinutes = 5;  // Session timeout (menit)
-  static const String _salt = 'ITTS_EWALLET_SALT_2025'; // Salt untuk hashing
+  static const String _salt = 'MAYANG_SALT_PUTRI_2X0X2X6_MUTIARA'; // Salt untuk hashing
 
   // 1. HASHING PIN dengan SHA-256 + Salt
-  //    Kriptografi Modern: One-way hash function
-  //    Tidak bisa di-reverse → PIN asli tidak tersimpan
-
+  
   static String hashPin(String pin) {
     final saltedPin = '$_salt:$pin:$_salt';
     final bytes = utf8.encode(saltedPin);
@@ -35,11 +33,11 @@ class SecurityService {
   }
 
   // 3. ENKRIPSI AES (Caesar Cipher sebagai DEMO PEMBANDING)
-  //    Classic Cipher: hanya untuk demonstrasi akademik
+  //    hanya untuk demonstrasi akademik
   //    Menunjukkan KELEMAHAN kriptografi klasik
 
   static String caesarEncrypt(String text, int shift) {
-    // PERINGATAN: Caesar cipher TIDAK AMAN untuk produksi!
+
     // Digunakan hanya sebagai pembanding demonstrasi kriptografi klasik
     return text.split('').map((char) {
       if (char.contains(RegExp(r'[0-9]'))) {
@@ -56,7 +54,6 @@ class SecurityService {
 
   // 4. ENKRIPSI MODERN: XOR + Base64
   //    Simulasi symmetric encryption untuk data transaksi
-  //    Lebih kuat dari Caesar, representasi AES konseptual
 
   static String encryptData(String plaintext, String key) {
     final keyBytes = utf8.encode(key.padRight(32, '0').substring(0, 32));
@@ -78,8 +75,7 @@ class SecurityService {
     return utf8.decode(decrypted);
   }
 
-  // 5. SESSION TOKEN GENERATOR
-  //    Random token untuk autentikasi sesi
+  // 5. SESSION RANDOM TOKEN GENERATOR
 
   static String generateSessionToken() {
     final random = Random.secure();
