@@ -63,7 +63,7 @@ Simulasi aplikasi E-Wallet dengan implementasi fitur keamanan komprehensif.
 ### Setup
 ```bash
 # 1. Clone/extract project
-cd ewallet_secure
+cd dompetku-app
 
 # 2. Install dependencies
 flutter pub get
@@ -101,19 +101,6 @@ lib/
 android/app/src/main/
 └── network_security_config.xml # Konfigurasi keamanan jaringan
 ```
-
----
-
-## 📚 Keterkaitan Materi Kuliah (Pertemuan 1-7)
-
-| Materi | Implementasi di Aplikasi |
-|--------|--------------------------|
-| **Keamanan Mobile (P1)** | Threat model: aset PIN, saldo, data transaksi |
-| **Kriptografi Klasik (P2)** | Caesar Cipher (demo pembanding kelemahan) |
-| **Kriptografi Modern (P3)** | SHA-256 hashing, AES-XOR enkripsi |
-| **WiFi Security (P4)** | Network Security Config, HTTPS enforcement |
-| **Seluler & GSM (P5-P6)** | Konseptual: risiko IMSI catcher, 2G vulnerability |
-| **Audit Keamanan (P7)** | Pengujian: plaintext vs encrypted, validasi input |
 
 ---
 
