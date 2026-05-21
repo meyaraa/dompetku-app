@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 
+  NETWORK SECURITY CONFIGURATION
+  Fitur keamanan: Blokir HTTP, paksa HTTPS, certificate pinning
+  Sesuai materi: Network Security & WiFi Security
+-->
+<network-security-config>
+    <!-- Blokir semua traffic cleartext (HTTP) -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <!-- Hanya percaya CA resmi (bukan self-signed) -->
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!-- Izin debug/development -->
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>

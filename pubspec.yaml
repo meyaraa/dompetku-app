@@ -1,0 +1,28 @@
+name: dompetku
+description: Simulasi E-Wallet dengan fitur keamanan - UTS Keamanan Aplikasi Mobile
+
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  crypto: ^3.0.3          # Untuk SHA-256 hashing PIN
+  encrypt: ^5.0.3         # Untuk enkripsi AES data transaksi
+  shared_preferences: ^2.2.2  # Secure local storage simulasi
+  cupertino_icons: ^1.0.6
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
