@@ -5,7 +5,8 @@ import '../services/session_manager.dart';
 import '../services/wallet_service.dart';
 import '../models/transaction_model.dart';
 import 'transfer_screen.dart';
-import 'security_demo_screen.dart';
+import 'security_settings_screen.dart';
+import 'privacy_info_screen.dart';
 import 'login_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -107,7 +108,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = WalletService.dummyUser;
+    final user = WalletService.activeUser;
     final transactions = widget.walletService.transactions;
 
     return GestureDetector(
@@ -370,7 +371,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
             widget.sessionManager.refreshSession();
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const SecurityDemoScreen()),
+              MaterialPageRoute(
+                builder: (_) => SecuritySettingsScreen(
+                  sessionManager: widget.sessionManager,
+                ),
+              ),
             );
           }),
         ],
@@ -565,7 +570,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           _buildNavIcon(Icons.home_filled, 'Home', 0),
           _buildNavIcon(Icons.account_balance_wallet_rounded, '', 1),
           _buildNavIcon(Icons.bar_chart_rounded, '', 2),
-          _buildNavIcon(Icons.public, '', 3),
+          _buildNavIcon(Icons.person_rounded, '', 3),
         ],
       ),
     );
@@ -574,7 +579,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildNavIcon(IconData icon, String label, int index) {
     final isSelected = _selectedNav == index;
     return GestureDetector(
-      onTap: () => setState(() => _selectedNav = index),
+      onTap: () {
+        if (index == 3) {
+          // Index 3 = ikon person → Pengaturan Keamanan
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => SecuritySettingsScreen(
+                sessionManager: widget.sessionManager,
+              ),
+            ),
+          );
+          return;
+        }
+        setState(() => _selectedNav = index);
+      },
       child: Container(
         padding: isSelected ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8) : const EdgeInsets.all(8),
         decoration: isSelected

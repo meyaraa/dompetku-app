@@ -45,14 +45,21 @@ class _SecurityDemoScreenState extends State<SecurityDemoScreen>
     _runDemo();
   }
 
-  void _runDemo() {
+  // Kunci demo STATIS — hanya untuk visualisasi, bukan enkripsi data nyata
+  // Kunci produksi disimpan di Android Keystore via CryptoKeyService
+  static const _demoKey =
+      'DEMO_KEY_VISUALIZATION_ONLY_NOT_USED_FOR_REAL_DATA_32B';
+
+  Future<void> _runDemo() async {
     final input = _inputController.text;
+    // encryptAES & decryptAES sinkron — terima kunci sebagai parameter
+    final encrypted = SecurityService.encryptAES(input, _demoKey);
+    final decrypted = SecurityService.decryptAES(encrypted, _demoKey);
     setState(() {
-      _hashResult = SecurityService.hashPin(input);
-      _encryptResult = SecurityService.encryptData(input, 'EWALLET_KEY_2025');
-      _caesarResult = SecurityService.caesarEncrypt(input, 3);
-      _decryptResult =
-          SecurityService.decryptData(_encryptResult, 'EWALLET_KEY_2025');
+      _hashResult    = SecurityService.hashPin(input);
+      _encryptResult = encrypted;
+      _caesarResult  = SecurityService.caesarEncrypt(input, 3);
+      _decryptResult = decrypted;
     });
   }
 
@@ -192,7 +199,7 @@ class _SecurityDemoScreenState extends State<SecurityDemoScreen>
           // Hasil
           _demoRow('Input (plaintext)', _inputController.text, _white, _textDark),
           _demoRow('SHA-256 Hash', _hashResult, const Color(0xFFF4F6FF), _textDark, overflow: true),
-          _demoRow('AES-XOR Encrypted', _encryptResult, const Color(0xFFF0FDF4), _textDark, overflow: true, boldValue: true),
+          _demoRow('AES-256-GCM Encrypted', _encryptResult, const Color(0xFFF0FDF4), _textDark, overflow: true, boldValue: true),
           _demoRow('Decrypted (kunci benar)', _decryptResult, const Color(0xFFF0FDF4), _green, boldValue: true),
           
           const SizedBox(height: 8),

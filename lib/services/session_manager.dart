@@ -1,111 +1,120 @@
 // lib/services/session_manager.dart
-
-// SESSION MANAGER
-// Mengelola: login attempts, session timeout, status autentikasi
-
-
 import 'package:flutter/material.dart';
 import 'security_service.dart';
+import 'api_service.dart';
+import 'audit_log_service.dart';
 
 class SessionManager extends ChangeNotifier {
-
-  // STATE SESSION
-
   bool _isAuthenticated = false;
-  int _loginAttempts = 0;
-  bool _isLocked = false;
+  int _loginAttempts    = 0;
+  bool _isLocked        = false;
   DateTime? _sessionStart;
   String? _sessionToken;
   DateTime? _lockUntil;
 
-  // Getters
-  bool get isAuthenticated => _isAuthenticated;
-  int get loginAttempts => _loginAttempts;
-  bool get isLocked => _isLocked;
-  String? get sessionToken => _sessionToken;
+  bool    get isAuthenticated => _isAuthenticated;
+  int     get loginAttempts   => _loginAttempts;
+  bool    get isLocked        => _isLocked;
+  String? get sessionToken    => _sessionToken;
 
-  // CEK SESSION TIMEOUT
-  // Otomatis logout setelah 5 menit tidak aktif
- 
   bool get isSessionExpired {
     if (_sessionStart == null) return true;
-    final elapsed = DateTime.now().difference(_sessionStart!);
-    return elapsed.inMinutes >= SecurityService.sessionTimeoutMinutes;
+    return DateTime.now().difference(_sessionStart!).inMinutes >=
+        SecurityService.sessionTimeoutMinutes;
   }
 
-  // Sisa waktu session dalam detik
   int get sessionRemainingSeconds {
     if (_sessionStart == null) return 0;
-    final elapsed = DateTime.now().difference(_sessionStart!);
-    final remaining =
-        (SecurityService.sessionTimeoutMinutes * 60) - elapsed.inSeconds;
-    return remaining < 0 ? 0 : remaining;
+    final r = (SecurityService.sessionTimeoutMinutes * 60) -
+        DateTime.now().difference(_sessionStart!).inSeconds;
+    return r < 0 ? 0 : r;
   }
 
-  // Sisa waktu lockout
   String get lockRemainingTime {
     if (_lockUntil == null) return '';
-    final remaining = _lockUntil!.difference(DateTime.now());
-    if (remaining.isNegative) {
-      _isLocked = false;
-      _loginAttempts = 0;
-      _lockUntil = null;
+    final r = _lockUntil!.difference(DateTime.now());
+    if (r.isNegative) {
+      _isLocked = false; _loginAttempts = 0; _lockUntil = null;
       return '';
     }
-    return '${remaining.inSeconds} detik';
+    return '${r.inSeconds} detik';
   }
 
-  // LOGIN BERHASIL
-
-  void onLoginSuccess() {
+  Future<void> onLoginSuccess(String userId, String pinHash) async {
     _isAuthenticated = true;
-    _loginAttempts = 0;
-    _isLocked = false;
-    _lockUntil = null;
-    _sessionStart = DateTime.now();
-    _sessionToken = SecurityService.generateSessionToken();
-    notifyListeners();
-  }
+    _loginAttempts   = 0;
+    _isLocked        = false;
+    _lockUntil       = null;
+    _sessionStart    = DateTime.now();
+    _sessionToken    = SecurityService.generateSessionToken();
 
-  // LOGIN GAGAL
-  // Tambah counter, kunci akun jika >= 3 percobaan
-
-  void onLoginFailure() {
-    _loginAttempts++;
-    if (_loginAttempts >= SecurityService.maxLoginAttempts) {
-      _isLocked = true;
-      // Lockout 30 detik (demo), produksi: bisa 15-30 menit
-      _lockUntil = DateTime.now().add(const Duration(seconds: 30));
+    final res = await ApiService.login(userId, pinHash);
+    if (res.success && res.data != null) {
+      ApiService.setToken(res.data!['token'] as String);
     }
+
+    // ── AUDIT LOG: login berhasil ──────────────
+    await AuditLogService.log(
+      type:        AuditEventType.loginSuccess,
+      description: 'User $userId login berhasil',
+      isSuccess:   true,
+    );
+
     notifyListeners();
   }
 
-  // RESET LOCK setelah timeout selesai
+  Future<void> onLoginFailure() async {
+    _loginAttempts++;
+    final isNowLocked = _loginAttempts >= SecurityService.maxLoginAttempts;
+
+    if (isNowLocked) {
+      _isLocked  = true;
+      _lockUntil = DateTime.now().add(const Duration(seconds: 30));
+
+      // ── AUDIT LOG: akun terkunci ─────────────
+      await AuditLogService.log(
+        type:        AuditEventType.loginLocked,
+        description: 'Akun terkunci setelah ${SecurityService.maxLoginAttempts}x percobaan gagal',
+        isSuccess:   false,
+      );
+    } else {
+      // ── AUDIT LOG: login gagal ───────────────
+      await AuditLogService.log(
+        type:        AuditEventType.loginFailed,
+        description: 'Percobaan login gagal ke-$_loginAttempts',
+        isSuccess:   false,
+      );
+    }
+
+    notifyListeners();
+  }
 
   void resetLock() {
     if (_lockUntil != null && DateTime.now().isAfter(_lockUntil!)) {
-      _isLocked = false;
-      _loginAttempts = 0;
-      _lockUntil = null;
+      _isLocked = false; _loginAttempts = 0; _lockUntil = null;
       notifyListeners();
     }
   }
 
-  // REFRESH SESSION (reset timer saat ada aktivitas)
-
   void refreshSession() {
-    if (_isAuthenticated) {
-      _sessionStart = DateTime.now();
-    }
+    if (_isAuthenticated) _sessionStart = DateTime.now();
   }
 
+  Future<void> logout({bool isTimeout = false}) async {
+    // ── AUDIT LOG: logout ────────────────────────
+    await AuditLogService.log(
+      type:        isTimeout
+          ? AuditEventType.logoutTimeout
+          : AuditEventType.logoutManual,
+      description: isTimeout ? 'Session expired (5 menit)' : 'Logout manual oleh pengguna',
+      isSuccess:   true,
+    );
 
-  // LOGOUT
-
-  void logout() {
+    await ApiService.logout();
+    ApiService.clearToken();
     _isAuthenticated = false;
-    _sessionStart = null;
-    _sessionToken = null;
+    _sessionStart    = null;
+    _sessionToken    = null;
     notifyListeners();
   }
 }

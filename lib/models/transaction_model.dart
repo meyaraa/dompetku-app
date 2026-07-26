@@ -7,7 +7,7 @@ class UserModel {
   final String id;
   final String name;
   final String phone;
-  final String pinHash;    // PIN tersimpan dalam bentuk HASH (SHA-256)
+  String pinHash;    // PIN tersimpan dalam bentuk HASH (SHA-256)
   double balance;
 
   UserModel({

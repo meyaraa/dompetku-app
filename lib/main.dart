@@ -1,16 +1,25 @@
-// lib/main.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
+
 import 'screens/login_screen.dart';
+import 'services/crypto_key_service.dart';
+import 'services/wallet_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  //Inisialisasi data locale id_ID sebelum dipakai intl
+  // 1. Inisialisasi locale id_ID
   await initializeDateFormatting('id_ID', null);
 
+  // 2. Inisialisasi kunci AES dari Android Keystore
+  await CryptoKeyService.initialize();
+
+  // 3. Inisialisasi data transaksi dummy (agar riwayat di dashboard ada isinya)
+  await WalletService.initDummyTransactions();
+
+  // 4. Paksa orientasi portrait
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
@@ -23,16 +32,16 @@ void main() async {
     ),
   );
 
-  runApp(const SecureWalletApp());
+  runApp(const DompetKuApp());
 }
 
-class SecureWalletApp extends StatelessWidget {
-  const SecureWalletApp({super.key});
+class DompetKuApp extends StatelessWidget {
+  const DompetKuApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Dompetku - UTS Keamanan Mobile',
+      title: 'DompetKu — Keamanan Aplikasi Mobile',
       debugShowCheckedModeBanner: false,
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
@@ -53,7 +62,8 @@ class SecureWalletApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFFF5F6FA),
         fontFamily: 'Roboto',
       ),
-      home: const LoginScreen(),
+      // Selalu jadikan LoginScreen sebagai halaman utama
+      home: const LoginScreen(), 
     );
   }
 }

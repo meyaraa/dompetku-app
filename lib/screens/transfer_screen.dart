@@ -80,7 +80,7 @@ class _TransferScreenState extends State<TransferScreen> {
     if (!SecurityService.isValidAmount(amount)) {
       setState(() => _amountError = 'Nominal tidak valid (Rp 1 - Rp 10.000.000)');
       isValid = false;
-    } else if (double.parse(amount) > WalletService.dummyUser.balance) {
+    } else if (double.parse(amount) > WalletService.activeUser.balance) {
       setState(() => _amountError = 'Saldo tidak mencukupi');
       isValid = false;
     } else {
@@ -197,7 +197,7 @@ class _TransferScreenState extends State<TransferScreen> {
   // ─────────────────────────────────────────────
   void _processTransfer(String phone, double amount) async {
     final pin = _pinController.text.trim();
-    if (!SecurityService.verifyPin(pin, WalletService.dummyUser.pinHash)) {
+    if (!SecurityService.verifyPin(pin, WalletService.activeUser.pinHash)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('❌ PIN salah!'),
@@ -215,7 +215,7 @@ class _TransferScreenState extends State<TransferScreen> {
       _descController.text.isEmpty ? 'Transfer' : _descController.text,
     );
 
-    final success = widget.walletService.transfer(
+    final success = await widget.walletService.transfer(
       recipientPhone: phone,
       amount: amount,
       description: desc,

@@ -1,23 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 
-  NETWORK SECURITY CONFIGURATION
-  Fitur keamanan: Blokir HTTP, paksa HTTPS, certificate pinning
-  Sesuai materi: Network Security & WiFi Security
+<!--
+  NETWORK SECURITY CONFIGURATION — DompetKu
+  ─────────────────────────────────────────
+  Tujuan:
+    • Blokir seluruh traffic HTTP cleartext (wajib HTTPS)
+    • Hanya percaya CA resmi sistem (bukan self-signed)
+    • Debug override: izinkan user CA saat development
 -->
 <network-security-config>
-    <!-- Blokir semua traffic cleartext (HTTP) -->
+
+    <!-- PRODUKSI: blokir HTTP untuk semua koneksi -->
     <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
-            <!-- Hanya percaya CA resmi (bukan self-signed) -->
+            <!-- Hanya percaya Certificate Authority resmi sistem Android -->
             <certificates src="system" />
         </trust-anchors>
     </base-config>
 
-    <!-- Izin debug/development -->
+    <!-- DEBUG ONLY: izinkan user-installed CA (untuk testing dengan proxy) -->
+    <!-- Blok ini DIABAIKAN pada production build (flutter build apk --release) -->
     <debug-overrides>
         <trust-anchors>
             <certificates src="system" />
             <certificates src="user" />
         </trust-anchors>
     </debug-overrides>
+
 </network-security-config>
